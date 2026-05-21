@@ -1,6 +1,6 @@
 --[[
-ErnOneStick for OpenMW.
-Copyright (C) 2025 Erin Pentecost and hyacinth
+ErnCompass for OpenMW.
+Copyright (C) 2026 Erin Pentecost and hyacinth
 
 This program is free software: you can redistribute it and/or modify
 it under the terms of the GNU Affero General Public License as
@@ -469,8 +469,6 @@ local function onFrame()
     end
     updateCompass()
 end
-
--- ---------------------------------------------------------------------------
 
 return {
     engineHandlers = {
