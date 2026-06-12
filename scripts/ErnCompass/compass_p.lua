@@ -16,23 +16,23 @@ You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 ]]
 
-local camera  = require('openmw.camera')
-local util    = require('openmw.util')
-local I       = require('openmw.interfaces')
-local ui      = require('openmw.ui')
-local storage = require('openmw.storage')
-local async   = require('openmw.async')
-local input   = require('openmw.input')
-local self_   = require('openmw.self')
-local core    = require('openmw.core')
-local types   = require('openmw.types')
+local camera          = require('openmw.camera')
+local util            = require('openmw.util')
+local I               = require('openmw.interfaces')
+local ui              = require('openmw.ui')
+local storage         = require('openmw.storage')
+local async           = require('openmw.async')
+local input           = require('openmw.input')
+local self_           = require('openmw.self')
+local core            = require('openmw.core')
+local types           = require('openmw.types')
 
-local v2 = util.vector2
+local v2              = util.vector2
 
-local MODNAME = "compassHud"
+local MODNAME         = "compassHud"
 
-local north = util.vector3(0, 1, 0)
-local west  = util.vector3(1, 0, 0)
+local north           = util.vector3(0, 1, 0)
+local west            = util.vector3(1, 0, 0)
 
 -- ---------------------------------------------------------------------------
 -- Settings
@@ -55,8 +55,8 @@ local function getColorFromGameSettings(colorTag)
     return util.color.rgb(rgb[1] / 255, rgb[2] / 255, rgb[3] / 255)
 end
 
-local layerId      = ui.layers.indexOf("HUD")
-local hudLayerSize = ui.layers[layerId].size
+local layerId         = ui.layers.indexOf("HUD")
+local hudLayerSize    = ui.layers[layerId].size
 
 local settingTemplate = {
     key = 'Settings' .. MODNAME,
@@ -67,63 +67,63 @@ local settingTemplate = {
     permanentStorage = true,
     settings = {
         {
-            key      = "HUD_LOCK",
-            name     = "Lock Position",
+            key         = "HUD_LOCK",
+            name        = "Lock Position",
             description = "",
-            renderer = "checkbox",
-            default  = false,
+            renderer    = "checkbox",
+            default     = false,
         },
         {
-            key      = "HUD_X_POS",
-            name     = "X Position",
+            key         = "HUD_X_POS",
+            name        = "X Position",
             description = "",
-            renderer = "number",
-            integer  = true,
-            default  = 12,
+            renderer    = "number",
+            integer     = true,
+            default     = 12,
         },
         {
-            key      = "HUD_Y_POS",
-            name     = "Y Position",
+            key         = "HUD_Y_POS",
+            name        = "Y Position",
             description = "",
-            renderer = "number",
-            integer  = true,
-            default  = math.floor(hudLayerSize.y - 105),
+            renderer    = "number",
+            integer     = true,
+            default     = math.floor(hudLayerSize.y - 105),
         },
         {
-            key      = "HUD_DISPLAY",
-            name     = "HUD Display",
+            key         = "HUD_DISPLAY",
+            name        = "HUD Display",
             description = "When to display the HUD/widget element. Interface = when menus are pulled up",
-            default  = "Always",
-            renderer = "select",
-            argument = {
+            default     = "Always",
+            renderer    = "select",
+            argument    = {
                 disabled = false,
                 l10n     = "none",
                 items    = { "Always", "Interface Only", "Hide on Interface", "Hide on Dialogue Only", "Never" },
             },
         },
         {
-            key      = "FONT_SIZE",
-            name     = "Font Size",
+            key         = "FONT_SIZE",
+            name        = "Font Size",
             description = "Increase or decrease font size.\nDefault is 23",
-            renderer = "number",
-            default  = 23,
-            argument = { min = 5, max = 100000 },
+            renderer    = "number",
+            default     = 23,
+            argument    = { min = 5, max = 100000 },
         },
         {
-            key      = "TEXT_COLOR",
-            name     = "Text Color",
+            key         = "TEXT_COLOR",
+            name        = "Text Color",
             description = "Change the color of the text.\nDefaults are typically: caa560 ; dfc99f\nBlue: 81CDED",
-            disabled = false,
-            renderer = "color",
-            default  = getColorFromGameSettings("FontColor_color_normal"),
+            disabled    = false,
+            renderer    = "color",
+            default     = getColorFromGameSettings("FontColor_color_normal"),
         },
         {
-            key      = "BACKGROUND_ALPHA",
-            name     = "Background Opacity",
+            key         = "BACKGROUND_ALPHA",
+            name        = "Background Opacity",
             description = "Increase or decrease background opacity.\n0-1, default is 0.5",
-            renderer = "number",
-            default  = 0.5,
-            argument = { min = 0, max = 1 },
+            renderer    = "number",
+            default     = 0.5,
+            argument    = { min = 0, max = 1 },
         },
     }
 }
@@ -133,9 +133,9 @@ I.Settings.registerPage {
     l10n        = "none",
     name        = "Ern Compass",
     description = "Displays the text for the compass/minimap.\n" ..
-                  "- Hover and click + mousewheel to change size.\n" ..
-                  "- Click and drag to move the position.\n" ..
-                  "- Click and Shift+mousewheel to change bg opacity while in-game."
+        "- Hover and click + mousewheel to change size.\n" ..
+        "- Click and drag to move the position.\n" ..
+        "- Click and Shift+mousewheel to change bg opacity while in-game."
 }
 
 I.Settings.registerGroup(settingTemplate)
@@ -155,12 +155,12 @@ readAllSettings()
 -- UI state
 -- ---------------------------------------------------------------------------
 
-local compassHud        = nil
-local compassText       = nil
-local compassHudBackground = nil
+local compassHud                = nil
+local compassText               = nil
+local compassHudBackground      = nil
 
-local saveData               = {}
-local currentUiMode          = nil
+local saveData                  = {}
+local currentUiMode             = nil
 local shouldRefreshUiVisibility = nil
 
 -- Forward declarations
@@ -222,8 +222,8 @@ end
 local function createCompassHud()
     if compassHud then
         compassHud:destroy()
-        compassHud         = nil
-        compassText        = nil
+        compassHud           = nil
+        compassText          = nil
         compassHudBackground = nil
     end
 
@@ -289,9 +289,9 @@ local function createCompassHud()
     }
 
     local compassFlex = {
-        type  = ui.TYPE.Flex,
-        name  = "compassFlex",
-        props = {
+        type    = ui.TYPE.Flex,
+        name    = "compassFlex",
+        props   = {
             horizontal = false,
             autoSize   = true,
             size       = v2(1, 1),
@@ -328,13 +328,13 @@ local function onSettingChanged(_, setting)
 
     if not compassHud then return end
 
-    compassHud.layout.layer           = settings.HUD_LOCK and 'Scene' or 'Modal'
+    compassHud.layout.layer = settings.HUD_LOCK and 'Scene' or 'Modal'
     if compassHudBackground then
-    compassHudBackground.props.alpha  = settings.BACKGROUND_ALPHA
+        compassHudBackground.props.alpha = settings.BACKGROUND_ALPHA
     end
     if compassText then
-    compassText.props.textSize        = settings.FONT_SIZE
-    compassText.props.textColor       = settings.TEXT_COLOR
+        compassText.props.textSize  = settings.FONT_SIZE
+        compassText.props.textColor = settings.TEXT_COLOR
     end
 
     if setting == "HUD_X_POS" or setting == "HUD_Y_POS" then
@@ -447,8 +447,8 @@ end
 
 input.registerTriggerHandler("ToggleHUD", async:callback(function()
     if compassHud then
-    compassHud.layout.props.visible = I.UI.isHudVisible()
-    compassHud:update()
+        compassHud.layout.props.visible = I.UI.isHudVisible()
+        compassHud:update()
     end
 end))
 
@@ -480,5 +480,11 @@ return {
     },
     eventHandlers = {
         UiModeChanged = UiModeChanged,
-    }
+        HUDTransparencyChange = function(data)
+            if compassHud then
+                compassHud.layout.props.alpha = data.alpha
+                compassHud:update()
+            end
+        end,
+    },
 }
